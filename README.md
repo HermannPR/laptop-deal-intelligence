@@ -1,13 +1,31 @@
-# LapScrapper
+# LapScrapper (Laptop Deal Intelligence)
 
-<p><img src="https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=nextdotjs&logoColor=white" height="20" alt="Next.js"> <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" height="20" alt="TypeScript"> <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" height="20" alt="Python"> <img src="https://img.shields.io/badge/Supabase-3ECF8E?style=flat-square&logo=supabase&logoColor=white" height="20" alt="Supabase"></p>
+Tablero para decidir si una laptop está realmente en buen precio en México. Junta ofertas de varias tiendas, guarda el historial de precios que observa y calcula si conviene comprar ahora o esperar. Está hecho para uso personal y deja claro de dónde sale cada dato.
 
-Personal purchasing intelligence for laptop offers in Mexico. The first milestone collects structured
-store data, preserves observed prices, and presents a filterable evidence-first dashboard.
+Sitio en vivo: https://laptop-deal-intelligence.vercel.app
 
-## Local setup
+## Qué hace
 
-Requirements: Node.js 22+, Python 3.11+, and npm.
+- Lista laptops de tiendas mexicanas con filtros por tienda, GPU, procesador, RAM mínima y precio máximo.
+- Calcula promedios de 7, 30 y 90 días y el rango histórico a partir de precios observados, no de las etiquetas de descuento de la tienda.
+- Da una calificación de oportunidad de precio con su nivel de confianza y una etiqueta de COMPRAR AHORA, CONSIDERAR o ESPERAR.
+- Compara el rendimiento de la GPU por cada 1,000 MXN con un indicador aparte (Bang for Buck GPU).
+- Tiene una página de detalle por laptop (`/laptops/[id]`).
+- Sin variables de Supabase muestra datos de demostración claramente marcados.
+
+## Tecnologías
+
+Next.js y TypeScript para el tablero, Python para el colector, Supabase (Postgres con políticas de acceso por fila) y GitHub Actions para correr la recolección cada seis horas. Se despliega en Vercel.
+
+## Capturas
+
+![Tablero en escritorio](docs/capturas/escritorio.jpg)
+
+![Tablero en móvil](docs/capturas/movil.jpg)
+
+## Cómo correrlo en local
+
+Requisitos: Node.js 22 o más nuevo, Python 3.11 o más nuevo y npm.
 
 ```bash
 npm install
@@ -17,41 +35,22 @@ copy .env.example .env.local
 npm run dev
 ```
 
-Without Supabase variables the web app intentionally renders a clearly labelled demonstration dataset.
-
-## Collector
-
-Run a live direct adapter without writing data:
+Para probar el colector sin guardar datos:
 
 ```bash
 python -m collector.cli --source cyberpuerta --dry-run
 python -m collector.cli --source decme --dry-run
 ```
 
-To persist observations, set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and the limited
-`COLLECTOR_INGEST_TOKEN`. The collector never receives the Supabase service-role key. Mercado Libre
-additionally requires `MELI_ACCESS_TOKEN`; the application does not bypass its access controls.
-Google Shopping discovery requires `SERPAPI_API_KEY` and records supported retailer prices as
-Google-reported observations so they are not confused with direct retailer checks. Its six-hour runs
-rotate NVIDIA RTX 4050/4060/5050/5060/5070/5070 Ti/5080 searches across Amazon, Mercado Libre,
-Walmart, Bodega Aurrera, DDTech, Liverpool, Office Depot, and Costco. A full rotation takes roughly
-42 hours while still using about 120 searches in a 30-day month.
+Variables de entorno (ver `.env.example`):
 
-## Database
+- `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` para el tablero.
+- `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` y `COLLECTOR_INGEST_TOKEN` para guardar datos desde el colector. El colector nunca recibe la llave de servicio de Supabase.
+- `MELI_ACCESS_TOKEN` para Mercado Libre y `SERPAPI_API_KEY` para el descubrimiento con Google Shopping.
 
-Apply `supabase/migrations/202608070001_initial.sql` to the Supabase project. The public/anonymous role has
-read-only access to normalized catalog and price facts. Mutation remains restricted to the server-side
-service role. Never expose that key to the browser.
+La migración inicial está en `supabase/migrations/202608070001_initial.sql`.
 
-## Price analysis
-
-The dashboard and product detail pages use observed price history rather than retailer discount labels.
-They show 7/30/90-day averages, historical range, a confidence-aware price opportunity score, and an
-evidence-based BUY NOW/CONSIDER/WAIT label. A separate GPU Bang for Buck signal compares sourced benchmark
-performance per 1,000 MXN and nearby alternatives. See [price intelligence](docs/price-intelligence.md) and
-[hardware value](docs/hardware-value.md) for formulas and current limitations.
-
-## Checks
+## Pruebas
 
 ```bash
 npm run lint
@@ -62,28 +61,17 @@ pytest
 ruff check .
 ```
 
-## Deployment
+## Más información
 
-Set Vercel's root directory to `apps/web`, then configure `NEXT_PUBLIC_SUPABASE_URL` and
-`NEXT_PUBLIC_SUPABASE_ANON_KEY`. Add collector secrets to GitHub Actions. The collection workflow runs at
-minute 17 every six hours to avoid GitHub's busiest scheduling boundary.
+Las fórmulas y límites actuales están en `docs/price-intelligence.md`, `docs/hardware-value.md` y `docs/architecture.md`.
 
-## Current limitations
+## Límites actuales
 
-- BUY/WAIT currently evaluates price timing only. GPU Bang for Buck is separate and does not yet include
-  CPU, display, battery, build quality, upgradeability, cooling, or model-specific TGP.
-- Mercado Libre live collection needs an authorized API token.
-- Google Shopping discovery links to Google's product result and may be stale or incomplete. It is a
-  discovery fallback for supported retailers, not authoritative direct collection.
-- Cross-store fuzzy matching is intentionally not automatic yet.
-- Dashboard data is read-only and access control for the personal deployment is deferred until live data exists.
+- La etiqueta de comprar o esperar solo evalúa el momento del precio. El indicador de GPU es independiente y no toma en cuenta CPU, pantalla ni batería.
+- Mercado Libre necesita un token autorizado.
+- Google Shopping es solo una vía de descubrimiento y puede mostrar datos desactualizados.
+- Los productos de distintas tiendas todavía no se unen de forma automática.
 
-See [architecture](docs/architecture.md) for pipeline and source-adapter details.
+## Licencia
 
-## Screenshots
-
-![Dashboard](docs/screenshot.png)
-
-Evidence-first dashboard listing observed laptop offers with price history, opportunity score, and
-BUY NOW / CONSIDER / WAIT labels. Without Supabase environment variables the app renders a clearly
-labelled demonstration dataset.
+[MIT](LICENSE)
