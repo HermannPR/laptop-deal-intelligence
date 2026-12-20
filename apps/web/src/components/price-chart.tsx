@@ -1,3 +1,4 @@
+import { formatShortDate } from "@/lib/format-date";
 import type { PricePoint } from "@/lib/types";
 
 const currency = new Intl.NumberFormat("es-MX", {
@@ -43,8 +44,8 @@ export function PriceChart({ points }: { points: PricePoint[] }) {
         ))}
       </svg>
       <div className="chart-dates">
-        <span>{new Date(points[0].observedAt).toLocaleDateString("es-MX", { day: "numeric", month: "short" })}</span>
-        <span>{new Date(points.at(-1)!.observedAt).toLocaleDateString("es-MX", { day: "numeric", month: "short" })}</span>
+        <span>{formatShortDate(points[0].observedAt)}</span>
+        <span>{formatShortDate(points.at(-1)!.observedAt)}</span>
       </div>
     </div>
   );

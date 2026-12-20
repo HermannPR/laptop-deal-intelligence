@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, Database, ExternalLink, ShieldCheck, TriangleAlert } from "lucide-react";
 import { PriceChart } from "@/components/price-chart";
+import { formatDateTime } from "@/lib/format-date";
 import { getListingDetail } from "@/lib/listings";
 import type { Listing } from "@/lib/types";
 
@@ -28,7 +29,7 @@ export default async function LaptopDetailPage({ params }: { params: Promise<{ i
         <Link className="product-name" href="/" aria-label="Volver a LapScrapper">
           <span className="product-mark">LS</span><span>LapScrapper</span><small>análisis</small>
         </Link>
-        <div className="header-status"><span className={listing.freshness.isStale ? "status-dot stale" : "status-dot"} /><span>{listing.freshness.isStale ? "precio vencido" : "precio vigente"}</span><time>{formatDate(listing.observedAt)}</time></div>
+        <div className="header-status"><span className={listing.freshness.isStale ? "status-dot stale" : "status-dot"} /><span>{listing.freshness.isStale ? "precio vencido" : "precio vigente"}</span><time>{formatDateTime(listing.observedAt)}</time></div>
       </header>
 
       {demo && <div className="system-notice"><Database size={14} /> Datos de demostración.</div>}
@@ -124,5 +125,4 @@ function Alternative({ listing }: { listing: Listing }) {
 }
 
 function formatMoney(value: number | null): string { return value === null ? "—" : currency.format(value); }
-function formatDate(value: string): string { return new Date(value).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" }); }
 function confidenceLabel(value: Listing["assessment"]["confidence"]): string { return { insufficient: "insuficiente", low: "baja", medium: "media", high: "alta" }[value]; }
