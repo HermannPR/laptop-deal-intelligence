@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowUpRight, Database, Search, SlidersHorizontal } from "lucide-react";
 import { filterListings } from "@/lib/filter-listings";
+import { formatDateTime } from "@/lib/format-date";
 import type { Listing, ListingFilters } from "@/lib/types";
 
 const currency = new Intl.NumberFormat("es-MX", {
@@ -57,7 +58,7 @@ export function Dashboard({ initialListings, demo }: { initialListings: Listing[
         <div className="header-status">
           <span className="status-dot" />
           <span>{demo ? "demostración" : "recolección activa"}</span>
-          <time>última lectura {formatDate(newest)}</time>
+          <time>última lectura {formatDateTime(newest)}</time>
         </div>
       </header>
 
@@ -200,10 +201,6 @@ function formatAge(hours: number): string {
   if (hours < 1) return `${Math.max(1, Math.round(hours * 60))} min`;
   if (hours < 48) return `${Math.round(hours)} h`;
   return `${Math.round(hours / 24)} d`;
-}
-
-function formatDate(value: string): string {
-  return new Date(value).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" });
 }
 
 function confidenceLabel(value: Listing["assessment"]["confidence"]): string {
